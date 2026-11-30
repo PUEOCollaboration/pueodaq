@@ -1982,3 +1982,34 @@ int pueo_daq_set_surf_holdoff(pueo_daq_t *daq, int link, int slot, uint32_t hold
 
 
 
+
+
+static int set_masked_surf_reg(pueo_daq_t * daq, uint32_t surf_mask,  const reg_t * reg, uint32_t val)
+{
+  if (!surf_mask) return 0;
+
+  for (int itfio = 0 ; itfio < 4; itfio++)
+  {
+    for (int isurf = 0; isurf < 7; isurf++)
+    {
+      //skip surfs outside mask or not populated
+      if (0 == (surf_mask & ( 1 << ( itfio*7 + isurf)))) continue;
+      if (daq->census.turfio[itfio].surfid[isurf] == 0) continue;
+
+      if (write_based_reg(daq,  SURF_BASE(itfio,isurf), reg, val))  return 1;
+    }
+  }
+
+  return 0;
+}
+
+int pueo_daq_enable_cal_path(pueo_daq_t * daq, uint32_t surf_mask, bool enable)
+{
+  return set_masked_surf_reg( daq, surf_mask, &surf.cal_path_en, !!enable);
+}
+
+int pueo_daq_enable_cal_freeze(pueo_daq_t * daq, uint32_t surf_mask, bool enable)
+{
+  return set_masked_surf_reg( daq, surf_mask, &surf.cal_freeze, !!enable);
+}
+

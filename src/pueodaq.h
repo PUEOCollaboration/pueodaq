@@ -477,6 +477,10 @@ int pueo_daq_set_surf_holdoff(pueo_daq_t * daq, int surf_link, int surf_slot, ui
 int pueo_daq_read_L1_stat(pueo_daq_t * daq, int surf_link, int surf_slot, pueo_L1_stat_t * stat);
 int pueo_daq_read_L2_stat(pueo_daq_t * daq, pueo_L2_stat_t * stat);
 
+int pueo_daq_enable_cal_path(pueo_daq_t * daq, uint32_t surf_mask, bool enable);
+int pueo_daq_enable_cal_freeze(pueo_daq_t * daq, uint32_t surf_mask, bool enable);
+
+
 /** Here, unlike on the SURF, 1 means enabled, not disabled */
 int pueo_daq_set_L2_mask(pueo_daq_t * daq, uint32_t mask);
 
