@@ -3,6 +3,7 @@
 
 #include <stdatomic.h>
 #include "turfeth.h"
+#include <stdbool.h>
 
 typedef union fpga_id
 {
@@ -222,6 +223,7 @@ struct pueo_daq
   pueo_L1_stat_t cached_l1[4][7];
   pueo_daq_scalers_t cached_scalers;
 
+  bool rfdc_init;
 };
 
 

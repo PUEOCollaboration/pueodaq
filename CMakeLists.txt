@@ -14,19 +14,48 @@ set(THREADS_PREFER_PTHREAD_FLAG TRUE)
 find_package(Threads REQUIRED)
 ## defines
 
-include_directories(src) 
-set(LIBSRC src/pueodaq.c src/pueodaq-net.c src/pueodaq-util.c src/pueodaq-cfg.c src/daqregs.c src/pueodaq-biquad.c src/pueodaq-decode.c src/pueodaq-corruption.c)
+
+# libunivrdfc support (optional)
+
+set(UNIVRFDC_DIR "" CACHE PATH "Directory constaining libunivrfdc if not installed system wide.")
+find_library(UNIVRFDC_LIBRARY NAMES univrfdc HINTS "${UNIVRFDC_DIR}")
+find_path(UNIVRFDC_INCLUDE_DIR NAMES xrfdc.h HINTS "${UNIVRFDC_DIR}")
+set(UNIVRFDC_LIBS "")
+
+
+if (UNIVRFDC_LIBRARY AND UNIVRFDC_INCLUDE_DIR)
+  message("Found libunivrfdc, compiling RFDC features")
+  set(UNIVRFDC_LIBS "${UNIVRFDC_LIBRARY}")
+  include_directories("${UNIVRFDC_INCLUDE_DIR}")
+  add_compile_definitions(HAVE_UNIVRFDC)
+
+else()
+  message("Did not find libunivrfdc. Install somewhere system-wide or set -DUNIVRFDC_DIR if you want me to find it")
+endif()
+
+
+
+
+
+
+
+include_directories(src)
+set(LIBSRC src/pueodaq.c src/pueodaq-net.c src/pueodaq-util.c src/pueodaq-cfg.c src/daqregs.c src/pueodaq-biquad.c src/pueodaq-decode.c src/pueodaq-corruption.c src/pueodaq-rfdc.c)
 set(PUEODAQ_PUBLIC_HEADERS src/pueodaq.h src/pueo-biquads.h src/pueo-biquad-coeffs.h src/pueo-biquad-limits.h) 
-set(PUEODAQ_PRIVATE_HEADERS src/pueodaq-test.h src/pueodaq-net.h src/pueodaq-util.h src/daqregs.h src/pueodaq-private.h)
+set(PUEODAQ_PRIVATE_HEADERS src/pueodaq-test.h src/pueodaq-net.h src/pueodaq-util.h src/daqregs.h src/pueodaq-private.h src/pueodaq-rfdc.h)
 set(WARNFLAGS -Wall -Wextra -Wno-missing-braces -Wno-override-init)
 
 
 # build both shared and static libs
 add_library(pueodaq SHARED ${LIBSRC})
 target_compile_options(pueodaq PRIVATE ${WARNFLAGS})
+target_link_libraries(pueodaq PRIVATE ${UNIVRFDC_LIBS})
+
+
 
 add_library(pueodaq_static STATIC ${LIBSRC})
 target_compile_options(pueodaq_static PRIVATE ${WARNFLAGS})
+target_link_libraries(pueodaq_static PRIVATE ${UNIVRFDC_LIBS})
 
 
 #################### Tests and test executables######################
@@ -36,7 +65,7 @@ add_executable(pueodaq-test test/pueodaq-test.c ${LIBSRC})
 add_executable(pueo-fakedaq test/pueo-fakedaq.c)
 target_compile_options(pueodaq-test PRIVATE -DPUEODAQTEST_ENABLE ${WARNFLAGS})
 target_link_libraries(pueo-fakedaq Threads::Threads pueodaq m)
-target_link_libraries(pueodaq-test Threads::Threads m )
+target_link_libraries(pueodaq-test Threads::Threads m ${UNIVRFDC_LIBS} )
 add_custom_target(test COMMAND pueodaq-test)
 add_custom_target(memtest COMMAND valgrind --track-origins=yes pueodaq-test) 
 

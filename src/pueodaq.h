@@ -481,6 +481,26 @@ int pueo_daq_enable_cal_path(pueo_daq_t * daq, uint32_t surf_mask, bool enable);
 int pueo_daq_enable_cal_freeze(pueo_daq_t * daq, uint32_t surf_mask, bool enable);
 
 
+typedef struct pueo_cal_coeffs
+{
+  uint8_t surf_link;
+  uint8_t surf_slot;
+  uint8_t ch_mask;
+  float readout_elapsed;
+  struct timespec readout_time;
+
+  struct
+  {
+    uint32_t OCB[2][8];
+    uint32_t GCB[8];
+    uint32_t TSCB[8];
+  } chan[8];
+} pueo_cal_coeffs_t;
+
+
+int pueo_daq_dump_cal_coeffs(FILE * f, const pueo_cal_coeffs_t * c);
+int pueo_daq_fill_cal_coeffs(pueo_daq_t* daq, int surf_link, int surf_slot, uint8_t ch_mask, pueo_cal_coeffs_t * coeffs);
+
 /** Here, unlike on the SURF, 1 means enabled, not disabled */
 int pueo_daq_set_L2_mask(pueo_daq_t * daq, uint32_t mask);
 
